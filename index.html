@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anatoly | CoinVision (@novaxalpha) / X</title>
+    <!-- CSS & Frameworks -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: black; color: white; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow-x: hidden; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        textarea::placeholder { color: #71767b; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Import hooks from the global React object
+        const { useState, useEffect, useRef, useCallback } = React;
+
+        // Importing Icons as SVG components to match Lucide style
+        const ArrowLeft = () => <i className="fa-solid fa-arrow-left"></i>;
+        const MapPin = () => <i className="fa-solid fa-location-dot"></i>;
+        const Calendar = () => <i className="fa-solid fa-calendar-days"></i>;
+        const LinkIcon = () => <i className="fa-solid fa-link"></i>;
+        const MoreHorizontal = () => <i className="fa-solid fa-ellipsis"></i>;
+        const MessageCircle = () => <i className="fa-regular fa-comment"></i>;
+        const Repeat2 = () => <i className="fa-solid fa-retweet"></i>;
+        const Heart = ({ active }) => <i className={`${active ? 'fa-solid text-[#f91880]' : 'fa-regular'} fa-heart`}></i>;
+        const BarChart2 = () => <i className="fa-solid fa-chart-simple"></i>;
+        const Bookmark = ({ active }) => <i className={`${active ? 'fa-solid text-[#1d9bf0]' : 'fa-regular'} fa-bookmark`}></i>;
+        const Share = () => <i className="fa-solid fa-arrow-up-from-bracket"></i>;
+        const XIcon = () => <i className="fa-solid fa-xmark"></i>;
+        const Home = () => <i className="fa-solid fa-house"></i>;
+        const Search = () => <i className="fa-solid fa-magnifying-glass"></i>;
+        const Bell = () => <i className="fa-regular fa-bell"></i>;
+        const Mail = () => <i className="fa-regular fa-envelope"></i>;
+        const UserIcon = () => <i className="fa-regular fa-user"></i>;
+        const CircleEllipsis = () => <i className="fa-solid fa-circle-nodes"></i>;
+
+        const VerifiedBadge = () => (
+            <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] text-[#1d9bf0] fill-current inline-block ml-1">
+                <g><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.97-.81-4.01s-2.62-1.27-4.01-.81c-.67-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.98-.2-4.02.81s-1.27 2.62-.81 4.01c-1.31.67-2.19 1.91-2.19 3.34s.88 2.67 2.19 3.34c-.46 1.39-.2 2.97.81 4.01s2.62 1.27 4.01.81c.67 1.31 1.91 2.19 3.34 2.19s2.67-.88 3.33-2.19c1.4.46 2.98.2 4.02-.81s1.27-2.62.81-4.01c1.31-.67 2.19-3.34 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.35-6.2 6.78z"></path></g>
+            </svg>
+        );
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('Posts');
+            const [isFollowing, setIsFollowing] = useState(false);
+            const [replyModalPost, setReplyModalPost] = useState(null);
+            const [replyText, setReplyText] = useState("");
+            const [posts, setPosts] = useState([]);
+            const [likes, setLikes] = useState({});
+            const [bookmarks, setBookmarks] = useState({});
+            const [isLoading, setIsLoading] = useState(false);
+            const observer = useRef();
+
+            const profileData = {
+                displayName: "Anatoly | CoinVision",
+                username: "novaxalpha",
+                followers: "726K",
+                following: "56",
+                joined: "March 2021",
+                location: "Global",
+                bio: "Institutional Alpha. Market psychology. Web3 insights. Building in silence. Bullish on the future of decentralized finance.",
+                bannerUrl: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&q=80&w=1200",
+                avatarUrl: "https://images.unsplash.com/photo-1620321023374-d1a68fbc720d?auto=format&fit=crop&q=80&w=200"
+            };
+
+            const cryptoPhrases = [
+                "Bitcoin is the only life raft in a sea of fiat inflation.",
+                "Solana's performance metrics are making it impossible for institutional funds to ignore.",
+                "The rotation from ETH to Alts is beginning. Watch the dominance chart closely.",
+                "L2s are cannibalizing mainnet liquidity. This is a feature, not a bug.",
+                "Don't confuse a bounce for a trend reversal. Liquidity is still thin.",
+                "RWA (Real World Assets) will be the trillion-dollar narrative of 2026.",
+                "Market psychology: Most people buy the top because of FOMO and sell the bottom because of fear.",
+                "The SEC's latest stance on staking is actually bullish for decentralized protocols.",
+                "Mining difficulty just spiked. The network security is at an all-time high.",
+                "Stop trading the 5-minute charts and start trading the macro cycles.",
+                "Privacy coins are going to see a massive resurgence as regulation tightens.",
+                "Every dip is a gift if you have a 10-year horizon.",
+                "Stablecoin supply on exchanges is rising. Bullish divergence detected.",
+                "The 4-year cycle is still very much alive, just slightly front-run this time.",
+                "AI + Blockchain is the most powerful technology stack ever created.",
+                "DePIN projects are building the physical infrastructure of the decentralized web.",
+                "Gas fees on Ethereum are finally negligible thanks to proto-danksharding.",
+                "Institutional custody solutions are now safer than traditional bank accounts.",
+                "Smart money is quietly accumulating the 'Boredom Phase' while retail watches TikTok.",
+                "Your seed phrase is your private key to freedom. Protect it at all costs."
+            ];
+
+            const images = [
+                "https://images.unsplash.com/photo-1518546305927-5a555bb7020d",
+                "https://images.unsplash.com/photo-1621416894569-0f39ed31d247",
+                "https://images.unsplash.com/photo-1639762681057-408e52192e55",
+                "https://images.unsplash.com/photo-1611974714024-4607a50d6c2a",
+                "https://images.unsplash.com/photo-1541339907198-e08759dfc3f3",
+                "https://images.unsplash.com/photo-1644362791054-9467268d87a7",
+                "https://images.unsplash.com/photo-1622630998477-00aa00fd645f",
+                "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f",
+                "https://images.unsplash.com/photo-1620321023374-d1a68fbc720d",
+                "https://images.unsplash.com/photo-1633158829585-23bb8f628e3c"
+            ];
+
+            const generatePosts = (count, startIndex) => {
+                return Array.from({ length: count }).map((_, i) => {
+                    const id = startIndex + i;
+                    const phrase = cryptoPhrases[Math.floor(Math.random() * cryptoPhrases.length)];
+                    const hasImage = Math.random() > 0.75;
+                    const imageUrl = hasImage ? `${images[Math.floor(Math.random() * images.length)]}?auto=format&fit=crop&q=80&w=800` : null;
+                    
+                    const timeUnits = ['m', 'h', 'd'];
+                    const unit = timeUnits[Math.floor(Math.random() * 3)];
+                    const val = unit === 'm' ? Math.floor(Math.random() * 59) : (unit === 'h' ? Math.floor(Math.random() * 23) : Math.floor(Math.random() * 6));
+                    
+                    return {
+                        id,
+                        content: phrase,
+                        image: imageUrl,
+                        timestamp: `${val}${unit}`,
+                        replies: Math.floor(Math.random() * 500),
+                        reposts: (Math.random() * 5).toFixed(1) + 'K',
+                        likes: (Math.random() * 20).toFixed(1) + 'K',
+                        views: (Math.random() * 900).toFixed(1) + 'K'
+                    };
+                });
+            };
+
+            useEffect(() => {
+                setPosts(generatePosts(20, 0));
+            }, []);
+
+            const lastPostElementRef = useCallback(node => {
+                if (isLoading) return;
+                if (observer.current) observer.current.disconnect();
+                observer.current = new IntersectionObserver(entries => {
+                    if (entries[0].isIntersecting && posts.length < 1000) {
+                        setIsLoading(true);
+                        setTimeout(() => {
+                            setPosts(prev => [...prev, ...generatePosts(20, prev.length)]);
+                            setIsLoading(false);
+                        }, 500);
+                    }
+                });
+                if (node) observer.current.observe(node);
+            }, [isLoading, posts.length]);
+
+            const toggleLike = (postId) => setLikes(prev => ({ ...prev, [postId]: !prev[postId] }));
+            const toggleBookmark = (postId) => setBookmarks(prev => ({ ...prev, [postId]: !prev[postId] }));
+            const handleBack = () => { /* In a real app, this would use router */ };
+
+            const renderTabContent = () => {
+                if (activeTab === 'Posts') {
+                    return (
+                        <>
+                            {posts.map((post, index) => {
+                                const isLast = posts.length === index + 1;
+                                return (
+                                    <article 
+                                        ref={isLast ? lastPostElementRef : null}
+                                        key={post.id} 
+                                        className="p-4 border-b border-gray-800 hover:bg-white/[0.02] transition-colors cursor-pointer"
+                                    >
+                                        <div className="flex gap-3">
+                                            <img src={profileData.avatarUrl} className="w-10 h-10 rounded-full" alt="avatar" />
+                                            <div className="flex-1">
+                                                <div className="flex items-center justify-between">
+                                                    <div className="flex items-center gap-1">
+                                                        <span className="font-bold hover:underline">Anatoly | CoinVision</span>
+                                                        <VerifiedBadge />
+                                                        <span className="text-[#71767b] truncate ml-1">@{profileData.username} · {post.timestamp}</span>
+                                                    </div>
+                                                    <MoreHorizontal />
+                                                </div>
+                                                <div className="text-[15px] text-white mt-0.5 whitespace-pre-wrap leading-normal">
+                                                    {post.content}
+                                                </div>
+                                                {post.image && (
+                                                    <div className="mt-3 rounded-2xl border border-gray-800 overflow-hidden bg-gray-900">
+                                                        <img src={post.image} className="w-full h-auto object-cover max-h-[510px]" alt="post content" />
+                                                    </div>
+                                                )}
+                                                
+                                                <div className="flex justify-between items-center mt-3 text-[#71767b] max-w-md -ml-2">
+                                                    <div className="flex items-center group gap-1 hover:text-[#1d9bf0]" onClick={(e) => { e.stopPropagation(); setReplyModalPost(post); }}>
+                                                        <div className="p-2 rounded-full group-hover:bg-[#1d9bf0]/10 transition-colors">
+                                                            <MessageCircle />
+                                                        </div>
+                                                        <span className="text-[13px]">{post.replies}</span>
+                                                    </div>
+                                                    <div className="flex items-center group gap-1 hover:text-[#00ba7c]">
+                                                        <div className="p-2 rounded-full group-hover:bg-[#00ba7c]/10 transition-colors">
+                                                            <Repeat2 />
+                                                        </div>
+                                                        <span className="text-[13px]">{post.reposts}</span>
+                                                    </div>
+                                                    <div className={`flex items-center group gap-1 transition-colors ${likes[post.id] ? 'text-[#f91880]' : 'hover:text-[#f91880]'}`} onClick={(e) => { e.stopPropagation(); toggleLike(post.id); }}>
+                                                        <div className="p-2 rounded-full group-hover:bg-[#f91880]/10 transition-colors">
+                                                            <Heart active={likes[post.id]} />
+                                                        </div>
+                                                        <span className="text-[13px]">{likes[post.id] ? 'Liked' : post.likes}</span>
+                                                    </div>
+                                                    <div className="flex items-center group gap-1 hover:text-[#1d9bf0]">
+                                                        <div className="p-2 rounded-full group-hover:bg-[#1d9bf0]/10 transition-colors">
+                                                            <BarChart2 />
+                                                        </div>
+                                                        <span className="text-[13px]">{post.views}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-0">
+                                                        <div className={`p-2 rounded-full hover:bg-[#1d9bf0]/10 hover:text-[#1d9bf0] transition-colors ${bookmarks[post.id] ? 'text-[#1d9bf0]' : ''}`} onClick={(e) => { e.stopPropagation(); toggleBookmark(post.id); }}>
+                                                            <Bookmark active={bookmarks[post.id]} />
+                                                        </div>
+                                                        <div className="p-2 rounded-full hover:bg-[#1d9bf0]/10 hover:text-[#1d9bf0] transition-colors">
+                                                            <Share />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                            {isLoading && <div className="p-8 text-center text-[#71767b]">Loading more alpha...</div>}
+                        </>
+                    );
+                }
+
+                return (
+                    <div className="flex flex-col items-center justify-center py-24 px-8 text-center max-w-sm mx-auto">
+                        <h2 className="text-3xl font-extrabold mb-2 leading-tight text-white">Nothing to see here — yet</h2>
+                        <p className="text-[#71767b] text-[15px]">When @{profileData.username} posts {activeTab.toLowerCase()}, they’ll show up here.</p>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="min-h-screen bg-black text-white font-sans selection:bg-[#1d9bf0]/30">
+                    <div className="max-w-[1300px] mx-auto flex justify-center">
+                        
+                        {/* Navigation Sidebar */}
+                        <nav className="hidden sm:flex flex-col items-end xl:items-start w-20 xl:w-[275px] sticky top-0 h-screen p-2 border-r border-gray-800">
+                            <div className="p-3 hover:bg-white/10 rounded-full cursor-pointer transition-colors mb-2">
+                                <svg viewBox="0 0 24 24" className="w-8 h-8 fill-current text-white">
+                                    <g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g>
+                                </svg>
+                            </div>
+                            {[
+                                { icon: Home, label: "Home" },
+                                { icon: Search, label: "Explore" },
+                                { icon: Bell, label: "Notifications" },
+                                { icon: Mail, label: "Messages" },
+                                { icon: UserIcon, label: "Profile", active: true },
+                                { icon: CircleEllipsis, label: "More" }
+                            ].map((item, idx) => (
+                                <div key={idx} className="flex items-center gap-4 p-3 hover:bg-white/10 rounded-full cursor-pointer transition-colors w-max xl:pr-6">
+                                    <item.icon />
+                                    <span className={`hidden xl:block text-xl ${item.active ? 'font-bold' : ''}`}>{item.label}</span>
+                                </div>
+                            ))}
+                            <button className="bg-[#1d9bf0] mt-4 w-full py-4 rounded-full font-bold text-lg hidden xl:block hover:bg-[#1a8cd8] shadow-md transition-all active:scale-95">Post</button>
+                        </nav>
+
+                        {/* Profile Main View */}
+                        <main className="flex-1 max-w-[600px] min-h-screen border-r border-gray-800 relative">
+                            
+                            <div className="sticky top-0 z-30 bg-black/80 backdrop-blur-md flex items-center px-4 py-1 gap-8 h-14">
+                                <div onClick={handleBack} className="p-2 hover:bg-white/10 rounded-full cursor-pointer transition-colors flex items-center justify-center">
+                                    <ArrowLeft />
+                                </div>
+                                <div>
+                                    <h2 className="text-xl font-bold flex items-center leading-tight">
+                                        {profileData.displayName} <VerifiedBadge />
+                                    </h2>
+                                    <span className="text-xs text-[#71767b]">14.2K posts</span>
+                                </div>
+                            </div>
+
+                            <div className="h-48 w-full bg-[#333639] relative">
+                                <img src={profileData.bannerUrl} className="w-full h-full object-cover" alt="banner" />
+                            </div>
+
+                            <div className="px-4 pb-4">
+                                <div className="flex justify-between items-start">
+                                    <div className="w-[22%] aspect-square -mt-[11%] rounded-full border-4 border-black overflow-hidden bg-black z-10">
+                                        <img src={profileData.avatarUrl} className="w-full h-full object-cover" alt="avatar" />
+                                    </div>
+                                    <div className="mt-3 flex gap-2">
+                                        <div className="p-2 border border-gray-600 rounded-full hover:bg-white/10 cursor-pointer flex items-center justify-center">
+                                            <MoreHorizontal />
+                                        </div>
+                                        <button 
+                                            onClick={() => setIsFollowing(!isFollowing)}
+                                            className={`px-5 py-2 rounded-full font-bold transition-all text-sm h-9 flex items-center justify-center min-w-[105px] group
+                                                ${isFollowing ? 'bg-black text-white border border-gray-600 hover:border-red-600 hover:text-red-600 hover:bg-red-600/5' : 'bg-white text-black hover:bg-[#e6e6e6]'}`}
+                                        >
+                                            <span className={isFollowing ? 'group-hover:hidden' : ''}>{isFollowing ? 'Following' : 'Follow'}</span>
+                                            {isFollowing && <span className="hidden group-hover:block text-red-600">Unfollow</span>}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="mt-4">
+                                    <h1 className="text-[20px] font-extrabold flex items-center leading-tight">
+                                        {profileData.displayName} <VerifiedBadge />
+                                    </h1>
+                                    <p className="text-[#71767b] text-[15px]">@{profileData.username}</p>
+                                </div>
+
+                                <p className="mt-3 text-[15px] leading-tight text-white">{profileData.bio}</p>
+
+                                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[#71767b] text-[15px]">
+                                    <div className="flex items-center gap-1"><MapPin /> {profileData.location}</div>
+                                    <div className="flex items-center gap-1 text-[#1d9bf0] hover:underline cursor-pointer"><LinkIcon /> novax.alpha</div>
+                                    <div className="flex items-center gap-1"><Calendar /> Joined {profileData.joined}</div>
+                                </div>
+
+                                <div className="flex gap-4 mt-3 text-[15px]">
+                                    <div className="hover:underline cursor-pointer"><span className="font-bold text-white">{profileData.following}</span><span className="text-[#71767b] ml-1">Following</span></div>
+                                    <div className="hover:underline cursor-pointer"><span className="font-bold text-white">{profileData.followers}</span><span className="text-[#71767b] ml-1">Followers</span></div>
+                                </div>
+                            </div>
+
+                            <div className="flex border-b border-gray-800 sticky top-14 bg-black/80 backdrop-blur-md z-20 overflow-x-auto no-scrollbar">
+                                {['Posts', 'Replies', 'Highlights', 'Media', 'Likes'].map((tab) => (
+                                    <div key={tab} onClick={() => setActiveTab(tab)} className="flex-1 flex justify-center hover:bg-white/10 cursor-pointer relative h-14 items-center px-4 min-w-[80px]">
+                                        <span className={`text-[15px] whitespace-nowrap ${activeTab === tab ? 'font-bold text-white' : 'font-medium text-[#71767b]'}`}>
+                                            {tab}
+                                        </span>
+                                        {activeTab === tab && <div className="absolute bottom-0 w-[56px] h-[4px] bg-[#1d9bf0] rounded-full" />}
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="pb-32">
+                                {renderTabContent()}
+                            </div>
+                        </main>
+
+                        {/* Sidebar */}
+                        <aside className="hidden lg:block w-[350px] p-4 space-y-4">
+                            <div className="bg-[#16181c] rounded-2xl overflow-hidden">
+                                <h3 className="text-xl font-bold px-4 pt-3 pb-2">What's happening</h3>
+                                {[
+                                    { category: "Crypto · Trending", title: "#Bitcoin100K", posts: "245K posts" },
+                                    { category: "Technology · Trending", title: "Solana Alpenglow", posts: "88.2K posts" },
+                                    { category: "Business · Trending", title: "BlackRock", posts: "42.1K posts" },
+                                    { category: "Markets · Trending", title: "Tokenization", posts: "12.5K posts" }
+                                ].map((trend, i) => (
+                                    <div key={i} className="px-4 py-3 hover:bg-white/5 cursor-pointer">
+                                        <span className="text-xs text-[#71767b]">{trend.category}</span>
+                                        <div className="font-bold">{trend.title}</div>
+                                        <div className="text-xs text-[#71767b]">{trend.posts}</div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="bg-[#16181c] rounded-2xl overflow-hidden sticky top-4">
+                                <h3 className="text-xl font-bold px-4 pt-3 pb-2">Who to follow</h3>
+                                {[
+                                    { name: "Vitalik Buterin", handle: "vitalik.eth", avatar: "https://images.unsplash.com/photo-1621416894569-0f39ed31d247?auto=format&fit=crop&w=100" },
+                                    { name: "Solana", handle: "solana", avatar: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=100" }
+                                ].map((user, i) => (
+                                    <div key={i} className="px-4 py-3 hover:bg-white/5 cursor-pointer flex items-center justify-between">
+                                        <div className="flex gap-3 overflow-hidden">
+                                            <img src={user.avatar} className="w-10 h-10 rounded-full shrink-0" alt="avatar" />
+                                            <div className="flex flex-col truncate">
+                                                <span className="font-bold text-[15px] truncate">{user.name}</span>
+                                                <span className="text-[#71767b] text-[14px] truncate">@{user.handle}</span>
+                                            </div>
+                                        </div>
+                                        <button className="bg-white text-black px-4 py-1.5 rounded-full font-bold text-sm shrink-0">Follow</button>
+                                    </div>
+                                ))}
+                            </div>
+                        </aside>
+
+                        {/* Reply Modal */}
+                        {replyModalPost && (
+                            <div className="fixed inset-0 z-50 flex items-start justify-center pt-10 sm:pt-20 bg-[#5b7083]/40 backdrop-blur-[2px] px-4" onClick={() => setReplyModalPost(null)}>
+                                <div className="bg-black w-full max-w-[600px] rounded-2xl min-h-[250px] flex flex-col shadow-2xl border border-gray-800" onClick={e => e.stopPropagation()}>
+                                    <div className="p-3 flex items-center justify-between">
+                                        <button onClick={() => setReplyModalPost(null)} className="p-2 hover:bg-white/10 rounded-full transition-colors flex items-center justify-center">
+                                            <XIcon />
+                                        </button>
+                                        <button className="bg-[#1d9bf0] text-white px-4 py-1.5 rounded-full font-bold disabled:opacity-50">Post</button>
+                                    </div>
+                                    <div className="px-4 flex gap-3">
+                                        <div className="flex flex-col items-center">
+                                            <img src={profileData.avatarUrl} className="w-10 h-10 rounded-full" alt="avatar" />
+                                            <div className="w-0.5 grow bg-gray-700 mt-1" />
+                                        </div>
+                                        <div className="pb-4">
+                                            <div className="flex gap-1 items-center">
+                                                <span className="font-bold">Anatoly | CoinVision</span>
+                                                <span className="text-[#71767b]">@{profileData.username} · {replyModalPost.timestamp}</span>
+                                            </div>
+                                            <p className="text-[15px] mt-1 text-gray-300">{replyModalPost.content.substring(0, 150)}...</p>
+                                            <p className="text-[#1d9bf0] text-sm mt-4">Replying to <span className="hover:underline">@{profileData.username}</span></p>
+                                        </div>
+                                    </div>
+                                    <div className="px-4 pb-4 flex gap-3 mt-2">
+                                        <div className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center font-bold text-xs">YOU</div>
+                                        <textarea autoFocus placeholder="Post your reply" className="bg-transparent flex-1 text-xl outline-none resize-none pt-1 min-h-[100px]" value={replyText} onChange={(e) => setReplyText(e.target.value)} />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
